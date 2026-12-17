@@ -1,5 +1,7 @@
 # fullstack-audit: a Claude skill for security and frontend bug testing
 
+![WOCS 2026](https://img.shields.io/badge/WOCS-2026-0ea5e9?style=for-the-badge)
+
 Finds real, evidence-backed **security vulnerabilities** (frontend and backend) and **frontend bugs** in web apps you own, then writes a report with proof, severity and a concrete fix for each. It works with React/Next.js/Vue, Node (Express/Nest/Fastify), Python (Django/Flask/FastAPI), PHP (Laravel/WordPress) and Supabase/Firebase.
 
 See `SKILL-RESEARCH.md` for the 1,851 installed skill files that were surveyed and what was borrowed from each.
@@ -73,3 +75,18 @@ claude plugin eval . --allow-tools Write,Edit,Bash --scaffold
 ```
 
 These are real, billed model runs. The shop app's bugs were confirmed by hand: SQL injection via UNION, IDOR, both privilege escalations, path traversal, open redirect and stored XSS (`document.title` became `XSS-PROOF` on the victim's page). The browser script detects all of its render-visible UI bugs.
+
+The apps under `evals/*/files/` are deliberately vulnerable. Every key in them is fake, and `.github/secret_scanning.yml` excludes them from GitHub secret scanning. Don't deploy them, and never put a real secret anywhere in this repo.
+
+## Contributing: Winter of Code Social (WOCS) 2026
+
+This project participates in **Winter of Code Social (WOCS) 2026**.
+
+- **Register as a contributor:** [https://woc.codesocial.tech](https://woc.codesocial.tech)
+- **Community and help:** join the Code Social Discord server and find this project under `#find-a-project`.
+- **Issue labels:** eligible issues carry `wocs` plus one difficulty label:
+  - [`level 1`](https://github.com/Kuldeeep18/fullstack-audit-skill/issues?q=is%3Aissue+is%3Aopen+label%3Awocs+label%3A%22level+1%22): beginner-friendly, small changes (2 points)
+  - [`level 2`](https://github.com/Kuldeeep18/fullstack-audit-skill/issues?q=is%3Aissue+is%3Aopen+label%3Awocs+label%3A%22level+2%22): moderate, multi-file changes (5 points)
+  - [`level 3`](https://github.com/Kuldeeep18/fullstack-audit-skill/issues?q=is%3Aissue+is%3Aopen+label%3Awocs+label%3A%22level+3%22): complex features or new stack support (11 points)
+
+**Before you start:** comment on an unassigned `wocs` issue to ask for it, and wait until the maintainer assigns you. Work on one issue at a time. Open your PR against `main` and link the issue with `Closes #<number>`. Issues without the `wocs` label are maintainer tasks.
