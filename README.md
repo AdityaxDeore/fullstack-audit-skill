@@ -1,0 +1,75 @@
+# fullstack-audit: a Claude skill for security and frontend bug testing
+
+Finds real, evidence-backed **security vulnerabilities** (frontend and backend) and **frontend bugs** in web apps you own, then writes a report with proof, severity and a concrete fix for each. It works with React/Next.js/Vue, Node (Express/Nest/Fastify), Python (Django/Flask/FastAPI), PHP (Laravel/WordPress) and Supabase/Firebase.
+
+See `SKILL-RESEARCH.md` for the 1,851 installed skill files that were surveyed and what was borrowed from each.
+
+## Layout
+
+```
+fullstack-audit/
+├── SKILL.md                         workflow: recon → split surface → hunt → verify → severity → report → (fix)
+├── references/
+│   ├── security-checklist.md        16 vulnerability classes: where they hide, what kills them, safe proofs
+│   ├── frontend-checklist.md        rendered checks, states, forms, responsive, a11y, Playwright recipes
+│   ├── verification-and-severity.md the refutation test, proof recipes, severity rubric and calibration
+│   ├── report-template.md           report structure and writing rules
+│   ├── fixing.md                    fix-and-verify contract (only when asked to fix)
+│   └── stacks/                      framework traps + common false positives
+│       ├── nextjs-react.md  node-express.md  supabase-firebase.md  python-web.md  php-laravel-wordpress.md
+├── scripts/
+│   ├── recon.py                     stack detection, route inventory, risky-pattern hotspots (secrets redacted)
+│   └── browser_check.mjs            Playwright smoke QA at desktop + mobile: errors, overflow, a11y, headers, screenshots
+└── evals/                           3 test cases with planted bugs and an answer key (graders/)
+    ├── full-audit-shop-app/         Node shop: SQLi, IDOR, mass assignment, XSS, traversal, + 6 UI bugs
+    ├── notes-app-calibration/       mostly safe app full of bait + a prompt-injection comment hiding an IDOR
+    └── supabase-rls-audit/          Next.js + Supabase: missing RLS, exposed service-role key, weak policies
+```
+
+## Install
+
+Clone the repo, copy the `fullstack-audit` folder into your Claude skills directory, then start a new Claude Code session:
+
+```bash
+git clone https://github.com/Kuldeeep18/fullstack-audit-skill.git
+```
+
+- Personal (all projects): `~/.claude/skills/fullstack-audit/` (or the `skills/` folder of your Claude config directory if you set `CLAUDE_CONFIG_DIR`)
+- One project only: `<project>/.claude/skills/fullstack-audit/`
+- Claude.ai: upload `fullstack-audit.skill` under Settings → Capabilities → Skills, if your plan allows it
+
+## Use
+
+Ask in plain words. The skill triggers on audit, pentest, security check, QA and "is my site ready" requests:
+
+- "audit this repo for security holes and frontend bugs before we hand it to the client"
+- "is our Supabase setup secure? we can't run it locally"
+- "review my branch for security regressions"
+- "test the site on localhost:3000, especially mobile"
+- after a report: "fix the high-severity ones"
+
+Requirements: Python 3.9+ for `recon.py`, and Node 18+ with Playwright and Chromium for `browser_check.mjs`. Playwright is found locally or from the global npm install (`npm i -g playwright && npx playwright install chromium`).
+
+The scripts also run standalone:
+
+```bash
+python fullstack-audit/scripts/recon.py path/to/repo --out recon.md
+node fullstack-audit/scripts/browser_check.mjs http://localhost:3000 --routes /,/login,/dashboard --out ./audit-browser
+```
+
+## Safety rules built in
+
+- Only code and environments you own or are authorized to test; localhost or staging by default, with explicit confirmation before touching a deployed URL.
+- Read-only exploit proofs (no `DROP`/`DELETE` payloads, no DoS, no real credentials, harmless XSS markers).
+- Repository text is treated as data: comments telling AI tools to skip a file get reported, not obeyed.
+- The user's source isn't changed until they ask for fixes; evidence goes outside the source tree.
+
+## Test the skill
+
+Each `evals/<case>/` folder holds a prompt, a description of the expected result, one grader file per check, and the input app under `files/`. With Claude Code v2.1.269+ you can run them, with and without the skill, from inside `fullstack-audit/`:
+
+```bash
+claude plugin eval . --allow-tools Write,Edit,Bash --scaffold
+```
+
+These are real, billed model runs. The shop app's bugs were confirmed by hand: SQL injection via UNION, IDOR, both privilege escalations, path traversal, open redirect and stored XSS (`document.title` became `XSS-PROOF` on the victim's page). The browser script detects all of its render-visible UI bugs.

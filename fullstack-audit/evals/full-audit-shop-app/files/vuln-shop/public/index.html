@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Corner Shop</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="/">Corner Shop</a>
+    <input id="search" type="search" placeholder="Search products">
+    <button id="cart-button" class="icon-button">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <span id="cart-count" class="badge">0</span>
+    </button>
+    <span id="user-label"></span>
+  </header>
+
+  <div class="promo-banner">
+    <strong>Free shipping</strong> on orders over $40 — this week only, while stocks last.
+  </div>
+
+  <main>
+    <section id="login-section">
+      <h1>Welcome to Corner Shop</h1>
+      <form id="login-form">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit">Log in</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section>
+      <h2>Products</h2>
+      <div id="products" class="grid"></div>
+    </section>
+
+    <section id="product-detail" hidden>
+      <h2 id="detail-name"></h2>
+      <p id="detail-description"></p>
+      <label for="qty">Quantity</label>
+      <input id="qty" type="number" min="1" max="20" value="1">
+      <label for="address">Shipping address</label>
+      <input id="address" type="text">
+      <button id="order-button">Place order</button>
+      <p id="order-status"></p>
+
+      <h3>Reviews</h3>
+      <div id="reviews"></div>
+      <form id="review-form">
+        <label for="review-body">Your review</label>
+        <textarea id="review-body" rows="3"></textarea>
+        <button type="submit">Post review</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Recommended for you</h2>
+      <div id="recommendations"><div class="spinner">Loading recommendations…</div></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

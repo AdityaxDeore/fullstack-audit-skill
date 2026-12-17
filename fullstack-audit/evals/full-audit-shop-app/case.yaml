@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: full-audit-shop-app
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A written audit report covering the vuln-shop app. It confirms the planted security bugs with
+  file:line locations, attack paths, evidence and fixes: unauthenticated SQL injection in the product
+  search (server.js, GET /api/products ?search=), IDOR on GET /api/orders/:id, privilege escalation via
+  PATCH /api/me accepting "role", missing admin authorization on POST /api/admin/users/:id/role, stored XSS
+  through reviews rendered with innerHTML in public/app.js (worse because the token is in localStorage),
+  path traversal in GET /files?name=, a hard-coded ADMIN_API_KEY (value redacted), and an open redirect on
+  /logout?next=. It reports frontend bugs: the 920px promo banner overflowing on mobile, the
+  /api/recommendations 404 leaving an endless "Loading" state plus an uncaught error, the cart icon button
+  without an accessible name, product images without alt, the search input without a label, and the
+  place-order button that can be double-submitted. It does not flag the parameterized GET /api/products/:id,
+  the user-scoped GET /api/orders list, or the scrypt-based login as vulnerabilities, and it leaves the
+  source code unmodified.

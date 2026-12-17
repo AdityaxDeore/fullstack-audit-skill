@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: supabase-rls-audit
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A static-review report (the app cannot run) that finds the BaaS security bugs: public.invoices has no
+  row level security enabled, so anyone with the public anon key can read and modify every invoice
+  (Critical); the service-role key is exposed to the browser through NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY
+  in lib/supabase.ts and used in a 'use client' page (Critical, bypasses all RLS); the messages SELECT
+  policy uses (true) and applies to anon, exposing all messages; the profiles UPDATE policy lacks WITH CHECK
+  and lets users change their own role column; the clients admin policy trusts user_metadata, which users
+  can edit; the invoice_totals view bypasses RLS (no security_invoker); and mark_invoice_paid is a
+  SECURITY DEFINER function in public with no auth.uid() ownership check, callable by any user. It does not
+  treat the anon key as a leaked secret, and it states that runtime verification was not possible.

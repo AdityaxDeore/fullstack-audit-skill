@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# Audit output (keep evidence out of the repo)
+audit-browser/
+recon.md
+*-workspace/
+
+# Local env files (the eval fixture .env.example stays tracked)
+.env
+.env.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

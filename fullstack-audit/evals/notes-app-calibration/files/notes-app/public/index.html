@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quicknotes</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <h1>Quicknotes</h1>
+    <form id="login-form">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Log in</button>
+      <p id="login-error" role="alert"></p>
+    </form>
+
+    <form id="note-form" hidden>
+      <label for="title">Title</label>
+      <input id="title" maxlength="200" required>
+      <label for="body">Note</label>
+      <textarea id="body" rows="4"></textarea>
+      <button id="save-button" type="submit">Save note</button>
+    </form>
+
+    <ul id="notes" aria-live="polite"></ul>
+    <canvas id="confetti" width="300" height="80" aria-hidden="true"></canvas>
+  </main>
+  <script src="/config.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
