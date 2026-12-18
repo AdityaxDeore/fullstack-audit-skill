@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Build ``dist/fullstack-audit.skill`` from the ``fullstack-audit/`` folder.
+
+The .skill file is a zip of the skill folder with ``evals/``,
+``__pycache__/`` and OS junk files left out. Entries are sorted and
+stamped with a fixed timestamp, so building twice from the same
+source produces the same bytes.
+
+Run from the repo root: ``python scripts/package_skill.py``
+Optionally pass an output path: ``python scripts/package_skill.py out.skill``
+"""
+
+import sys
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SKILL_DIR = ROOT / "fullstack-audit"
+DEFAULT_OUT = ROOT / "dist" / "fullstack-audit.skill"
+
+# Zip entries cannot predate 1980; a fixed stamp keeps builds reproducible.
+FIXED_DATE = (1980, 1, 1, 0, 0, 0)
+JUNK_NAMES = {".DS_Store", "Thumbs.db", "desktop.ini"}
+JUNK_SUFFIXES = {".pyc", ".pyo"}
+
+
+def is_junk(rel):
+    """True for paths that should never ship in the package."""
+    if rel.parts[0] == "evals" or "__pycache__" in rel.parts:
+        return True
+    if rel.name in JUNK_NAMES or rel.name.startswith("._"):
+        return True
+    return rel.suffix in JUNK_SUFFIXES
+
+
+def collect_files(skill_dir=SKILL_DIR):
+    """Sorted (archive name, path) pairs for everything that ships."""
+    files = []
+    for path in sorted(skill_dir.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(skill_dir)
+        if is_junk(rel):
+            continue
+        files.append((f"{skill_dir.name}/{rel.as_posix()}", path))
+    return files
+
+
+def build(skill_dir=SKILL_DIR, out=DEFAULT_OUT):
+    """Write the .skill zip to ``out`` and return the entry names."""
+    if not (skill_dir / "SKILL.md").is_file():
+        raise SystemExit(f"no SKILL.md in {skill_dir}, nothing to package")
+    files = collect_files(skill_dir)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
+        for arcname, path in files:
+            info = zipfile.ZipInfo(arcname, date_time=FIXED_DATE)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            archive.writestr(info, path.read_bytes())
+    return [arcname for arcname, _ in files]
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    out = Path(argv[0]) if argv else DEFAULT_OUT
+    names = build(out=out)
+    print(f"wrote {out} ({len(names)} files)")
+    for name in names:
+        print(f"  {name}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
