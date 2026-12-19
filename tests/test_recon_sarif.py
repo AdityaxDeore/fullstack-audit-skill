@@ -73,6 +73,14 @@ class BuildSarifTests(unittest.TestCase):
             self.assertFalse(uri.startswith("/"))
             self.assertGreaterEqual(
                 result["locations"][0]["physicalLocation"]["region"]["startLine"], 1)
+        # spaces and # in a path must be percent-encoded, not literal
+        spaced = sample_hotspots()
+        spaced["hits"]["xss-react-dangerous"][0]["loc"] = "src/my comp #1.tsx:5"
+        sarif = recon.build_sarif(spaced, [], [])
+        uri = next(r for r in sarif["runs"][0]["results"]
+                   if r["ruleId"] == "xss-react-dangerous")
+        uri = uri["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
+        self.assertEqual(uri, "src/my%20comp%20%231.tsx")
 
     def test_level_mapping_by_category(self):
         sarif = recon.build_sarif(sample_hotspots(), [], [])
@@ -89,8 +97,9 @@ class BuildSarifTests(unittest.TestCase):
         moved = sample_hotspots()
         moved["hits"]["xss-react-dangerous"][0]["loc"] = "src/App.tsx:99"
         second = recon.build_sarif(moved, [], [])
-        fp = lambda s: {r["ruleId"]: r["partialFingerprints"]["fullstackAuditLead/v1"]
-                        for r in s["runs"][0]["results"]}
+        def fp(s):
+            return {r["ruleId"]: r["partialFingerprints"]["fullstackAuditLead/v1"]
+                    for r in s["runs"][0]["results"]}
         self.assertEqual(fp(first), fp(second))
 
     def test_empty_scan_still_valid_sarif(self):

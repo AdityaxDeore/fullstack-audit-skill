@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from urllib.parse import quote as url_quote
 import os
 import re
 import subprocess
@@ -680,8 +681,11 @@ def _sarif_result(rid: str, category: str, note: str, uri: str, line_no: int, sn
         "message": {"text": f"{category} lead, not a confirmed finding: {note}"},
         "locations": [{
             "physicalLocation": {
-                # SARIF artifact URIs are relative and always use forward slashes.
-                "artifactLocation": {"uri": uri.replace("\\", "/")},
+                # SARIF artifact URIs are relative, forward-slashed and
+                # percent-encoded, so spaces/# in a path still resolve.
+                "artifactLocation": {
+                    "uri": url_quote(uri.replace("\\", "/"), safe="/:@!$&'()*+,;=-._~")
+                },
                 "region": region,
             }
         }],
