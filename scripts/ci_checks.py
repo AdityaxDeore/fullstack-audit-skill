@@ -83,6 +83,8 @@ def source_files(skill_dir=SKILL_DIR):
     """Map of packaged path -> bytes for everything that ships.
 
     ``evals/`` is excluded, matching how the .skill package is built.
+    OS junk and bytecode are excluded too, same as package_skill.py,
+    so a stray .DS_Store locally doesn't fail the sync check.
     """
     files = {}
     for path in sorted(skill_dir.rglob("*")):
@@ -90,6 +92,10 @@ def source_files(skill_dir=SKILL_DIR):
             continue
         rel = path.relative_to(skill_dir)
         if rel.parts[0] == "evals" or "__pycache__" in rel.parts:
+            continue
+        if rel.name in {".DS_Store", "Thumbs.db", "desktop.ini"}:
+            continue
+        if rel.name.startswith("._") or rel.suffix in {".pyc", ".pyo"}:
             continue
         files[f"{skill_dir.name}/{rel.as_posix()}"] = path.read_bytes()
     return files

@@ -96,3 +96,12 @@ def test_skill_sync_catches_missing_and_extra_files(tmp_path):
 def test_eval_apps_found(tmp_path):
     skill_dir = make_skill(tmp_path)
     assert [p.name for p in ci_checks.eval_apps(skill_dir)] == ["app"]
+
+
+def test_skill_sync_ignores_os_junk(tmp_path):
+    skill_dir = make_skill(tmp_path)
+    skill_file = pack(skill_dir, tmp_path / "fullstack-audit.skill")
+    (skill_dir / ".DS_Store").write_bytes(b"\x00")
+    (skill_dir / "Thumbs.db").write_bytes(b"\x00")
+    (skill_dir / "references" / "notes.pyc").write_bytes(b"\x00")
+    assert ci_checks.check_skill_sync(skill_dir, skill_file) == []
