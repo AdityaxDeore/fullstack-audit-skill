@@ -52,19 +52,29 @@ def build(skill_dir=SKILL_DIR, out=DEFAULT_OUT):
     """Write the .skill zip to ``out`` and return the entry names."""
     if not (skill_dir / "SKILL.md").is_file():
         raise SystemExit(f"no SKILL.md in {skill_dir}, nothing to package")
+    # Writing the package inside the skill folder would pack a truncated
+    # copy of itself (the zip is opened before entries are read).
+    if Path(out).resolve().is_relative_to(Path(skill_dir).resolve()):
+        raise SystemExit(f"output {out} is inside {skill_dir}, pick a path outside it")
     files = collect_files(skill_dir)
     out.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
         for arcname, path in files:
             info = zipfile.ZipInfo(arcname, date_time=FIXED_DATE)
             info.compress_type = zipfile.ZIP_DEFLATED
-            info.external_attr = 0o644 << 16
+            # Scripts keep their exec bit; by extension, not filesystem
+            # mode, so Windows and Linux builds stay byte-identical.
+            mode = 0o755 if Path(arcname).suffix in {".py", ".sh", ".mjs"} else 0o644
+            info.external_attr = mode << 16
             archive.writestr(info, path.read_bytes())
     return [arcname for arcname, _ in files]
 
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if len(argv) > 1:
+        print("usage: python scripts/package_skill.py [out.skill]", file=sys.stderr)
+        return 2
     out = Path(argv[0]) if argv else DEFAULT_OUT
     names = build(out=out)
     print(f"wrote {out} ({len(names)} files)")

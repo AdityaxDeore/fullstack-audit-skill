@@ -63,3 +63,28 @@ def test_build_refuses_a_folder_without_skill_md(tmp_path):
         pass
     else:
         raise AssertionError("expected SystemExit for a missing SKILL.md")
+
+
+def test_scripts_are_executable_in_the_package(tmp_path):
+    skill_dir = make_skill(tmp_path)
+    out = tmp_path / "out.skill"
+    package_skill.build(skill_dir, out)
+    with zipfile.ZipFile(out) as archive:
+        modes = {i.filename: i.external_attr >> 16 for i in archive.infolist()}
+    assert modes["fullstack-audit/scripts/recon.py"] == 0o755
+    assert modes["fullstack-audit/SKILL.md"] == 0o644
+
+
+def test_build_refuses_output_inside_the_skill_folder(tmp_path):
+    skill_dir = make_skill(tmp_path)
+    try:
+        package_skill.build(skill_dir, skill_dir / "out.skill")
+    except SystemExit:
+        pass
+    else:
+        raise AssertionError("expected SystemExit for output inside the skill")
+
+
+def test_main_rejects_extra_arguments(capsys):
+    assert package_skill.main(["one.skill", "two.skill"]) == 2
+    assert "usage:" in capsys.readouterr().err
