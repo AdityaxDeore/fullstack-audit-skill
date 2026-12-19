@@ -36,9 +36,11 @@ def is_junk(rel):
 def collect_files(skill_dir=SKILL_DIR):
     """Sorted (archive name, path) pairs for everything that ships."""
     files = []
-    for path in sorted(skill_dir.rglob("*")):
-        if not path.is_file():
-            continue
+    # Sort by the POSIX relative path: sorting Path objects is
+    # case-insensitive on Windows, which would order entries
+    # differently there than on Linux.
+    paths = [path for path in skill_dir.rglob("*") if path.is_file()]
+    for path in sorted(paths, key=lambda p: p.relative_to(skill_dir).as_posix()):
         rel = path.relative_to(skill_dir)
         if is_junk(rel):
             continue
