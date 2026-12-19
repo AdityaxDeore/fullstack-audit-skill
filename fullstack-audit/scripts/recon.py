@@ -266,16 +266,26 @@ def remix_route(rel: str) -> str:
     a leading ``_`` segment is a pathless layout, and a trailing ``_`` opts a
     segment out of nesting. ``[.]`` style escapes keep literal characters.
     """
-    name = rel.rsplit("/", 1)[-1].rsplit(".", 1)[0]
-    name = name.replace("[.]", "\x00")  # escaped literal dot, not a separator
+    parts = rel.split("/")
+    name = parts[-1].rsplit(".", 1)[0]
+    if name == "route" and len(parts) > 1:
+        # Folder convention: app/routes/notes.$id/route.tsx - the folder
+        # name carries the route, the file is always just route.tsx.
+        name = parts[-2]
+    # Escaped literals ([.], [$], [_]) are not separators/params/layouts.
+    for i, esc in enumerate(("[.]", "[$]", "[_]")):
+        name = name.replace(esc, chr(i))
     segs = []
     for seg in name.split("."):
         if seg == "_index" or (seg.startswith("_") and len(seg) > 1):
             continue  # index route / pathless layout segment
         seg = seg.rstrip("_")
-        seg = re.sub(r"\[(.)\]", r"\1", seg).replace("\x00", ".")
+        if seg.startswith("(") and seg.endswith(")"):
+            seg = seg[1:-1]  # optional segment, e.g. ($lang)
+        seg = re.sub(r"\[(.)\]", r"\1", seg)
         if seg.startswith("$"):
             seg = ":" + seg[1:] if len(seg) > 1 else "*"
+        seg = seg.replace("\x00", ".").replace("\x01", "$").replace("\x02", "_")
         segs.append(seg)
     return "/" + "/".join(segs)
 

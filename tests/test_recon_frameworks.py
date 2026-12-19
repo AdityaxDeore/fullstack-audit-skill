@@ -107,6 +107,11 @@ def test_remix_route_naming_conventions():
     assert recon.remix_route("app/routes/_auth.login.tsx") == "/login"
     assert recon.remix_route("app/routes/files.$.tsx") == "/files/*"
     assert recon.remix_route("app/routes/sitemap[.]xml.tsx") == "/sitemap.xml"
+    # folder convention, optional segment, escaped literals
+    assert recon.remix_route("app/routes/notes.$id/route.tsx") == "/notes/:id"
+    assert recon.remix_route("app/routes/($lang).about.tsx") == "/:lang/about"
+    assert recon.remix_route("app/routes/price[$].tsx") == "/price$"
+    assert recon.remix_route("app/routes/[_]hidden.tsx") == "/_hidden"
 
 
 def test_sveltekit_and_nuxt_routes_are_inventoried(tmp_path):
