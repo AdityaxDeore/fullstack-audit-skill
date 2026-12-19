@@ -27,6 +27,10 @@ if ($Project) {
 }
 
 if ((Test-Path $dest) -and -not $Force) {
+    if ([Console]::IsInputRedirected) {
+        [Console]::Error.WriteLine("error: $dest already exists. Re-run with -Force to overwrite.")
+        exit 1
+    }
     $answer = Read-Host "$dest already exists. Overwrite it? [y/N]"
     if ($answer -notmatch '^(y|yes)$') {
         Write-Host 'Not overwriting. Nothing changed.'
