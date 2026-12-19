@@ -108,14 +108,15 @@ def check_skill_sync(skill_dir=SKILL_DIR, skill_file=SKILL_FILE):
     expected = source_files(skill_dir)
     try:
         with zipfile.ZipFile(skill_file) as archive:
-            packed = {
-                name: archive.read(name)
-                for name in archive.namelist()
-                if not name.endswith("/")
-            }
+            names = [n for n in archive.namelist() if not n.endswith("/")]
+            packed = {name: archive.read(name) for name in names}
     except zipfile.BadZipFile:
         return [f"{skill_file} is not a valid zip archive"]
     problems = []
+    # A duplicated entry would hide the stale copy behind the fresh one
+    # in the dict above, so flag it instead of silently passing.
+    for name in sorted({n for n in names if names.count(n) > 1}):
+        problems.append(f"{name} appears more than once in the .skill")
     for name in sorted(set(expected) - set(packed)):
         problems.append(f"{name} is in {skill_dir.name}/ but not in the .skill")
     for name in sorted(set(packed) - set(expected)):
@@ -147,13 +148,17 @@ def smoke_recon(skill_dir=SKILL_DIR):
     for app in apps:
         with tempfile.TemporaryDirectory() as tmp:
             json_out = Path(tmp) / "recon.json"
-            proc = subprocess.run(
-                [sys.executable, str(recon), str(app), "--json", str(json_out)],
-                capture_output=True,
-                text=True,
-                timeout=120,
-                check=False,
-            )
+            try:
+                proc = subprocess.run(
+                    [sys.executable, str(recon), str(app), "--json", str(json_out)],
+                    capture_output=True,
+                    text=True,
+                    timeout=120,
+                    check=False,
+                )
+            except subprocess.TimeoutExpired:
+                problems.append(f"recon.py timed out on {app.name}")
+                continue
             if proc.returncode != 0:
                 problems.append(
                     f"recon.py failed on {app.name}: {proc.stderr.strip()[:300]}"

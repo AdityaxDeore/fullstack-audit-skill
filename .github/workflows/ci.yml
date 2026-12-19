@@ -28,9 +28,9 @@ jobs:
 
       - name: Compile and lint the Python scripts
         run: |
-          python -m py_compile fullstack-audit/scripts/recon.py
+          python -m py_compile fullstack-audit/scripts/recon.py scripts/ci_checks.py
           python -m pip install ruff
-          ruff check fullstack-audit/scripts/
+          ruff check fullstack-audit/scripts/ scripts/ tests/
 
       - name: Syntax-check the browser script
         run: node --check fullstack-audit/scripts/browser_check.mjs

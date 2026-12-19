@@ -1,6 +1,7 @@
 """Tests for scripts/ci_checks.py (frontmatter and .skill sync)."""
 
 import importlib.util
+import subprocess
 import zipfile
 from pathlib import Path
 
@@ -105,3 +106,28 @@ def test_skill_sync_ignores_os_junk(tmp_path):
     (skill_dir / "Thumbs.db").write_bytes(b"\x00")
     (skill_dir / "references" / "notes.pyc").write_bytes(b"\x00")
     assert ci_checks.check_skill_sync(skill_dir, skill_file) == []
+
+
+def test_skill_sync_catches_duplicate_entries(tmp_path):
+    skill_dir = make_skill(tmp_path)
+    skill_file = tmp_path / "fullstack-audit.skill"
+    files = ci_checks.source_files(skill_dir)
+    with zipfile.ZipFile(skill_file, "w") as archive:
+        # Stale copy first, fresh copy second: a plain dict read would
+        # only see the fresh one and pass.
+        archive.writestr("fullstack-audit/SKILL.md", b"stale\n")
+        for name, data in files.items():
+            archive.writestr(name, data)
+    problems = ci_checks.check_skill_sync(skill_dir, skill_file)
+    assert any("more than once" in p for p in problems)
+
+
+def test_smoke_recon_reports_timeout_instead_of_crashing(tmp_path, monkeypatch):
+    skill_dir = make_skill(tmp_path)
+
+    def hang(*args, **kwargs):
+        raise subprocess.TimeoutExpired(cmd=args[0], timeout=kwargs.get("timeout"))
+
+    monkeypatch.setattr(ci_checks.subprocess, "run", hang)
+    problems = ci_checks.smoke_recon(skill_dir)
+    assert any("timed out" in p for p in problems)
