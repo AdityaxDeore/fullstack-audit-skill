@@ -75,6 +75,10 @@ def test_redact_never_returns_full_value():
     assert redacted.endswith("...[redacted]")
     # short values are redacted too
     assert recon.redact("hunter2") == "hu...[redacted]"
+    # values short enough that a 2-char prefix would be the whole secret
+    assert recon.redact("ab") == "...[redacted]"
+    assert recon.redact("a") == "...[redacted]"
+    assert recon.redact("") == "...[redacted]"
 
 
 def test_secret_absent_from_markdown_and_json_output(tmp_path):
@@ -119,7 +123,7 @@ def test_binary_and_minified_files_do_not_crash(tmp_path):
     (app / "bundle.js").write_text("var x=1;" * 2000)  # one huge line
     (app / "server.js").write_text("const http = require('node:http');\n")
     _, data = run_recon(app, tmp_path)
-    assert "Node.js project" in data["stack"]["technologies"] or data["stack"]
+    assert "Node http server (no framework)" in data["stack"]["technologies"]
 
 
 def test_node_modules_is_skipped(tmp_path):
