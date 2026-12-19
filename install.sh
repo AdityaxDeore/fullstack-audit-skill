@@ -41,9 +41,9 @@ fi
 if [ -e "$dest" ] && [ "$force" -ne 1 ]; then
   if [ -t 0 ]; then
     printf '%s already exists. Overwrite it? [y/N] ' "$dest"
-    read -r answer
+    read -r answer || answer=""
     case "$answer" in
-      y|Y|yes|YES) ;;
+      y|Y|[yY][eE][sS]) ;;
       *) echo "Not overwriting. Nothing changed."; exit 0 ;;
     esac
   else
